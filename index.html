@@ -1,0 +1,382 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Chit Manager</title><link rel="manifest" href="manifest.json"><link rel="apple-touch-icon" href="icon.svg"><meta name="theme-color" content="#2563eb"><meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+:root{--bg:#f4f6f5;--card:#fff;--ink:#1c2a26;--mute:#66766f;--brand:#0f6b4f;--bt:#fff;--ok:#1b8a4b;--bad:#c0392b;--warn:#b7791f;--line:#dde4e1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#101614;--card:#18211e;--ink:#eaf0ed;--mute:#9bacA5;--brand:#3fbf94;--bt:#08201a;--ok:#4cd08a;--bad:#ff7b6b;--warn:#f0b93a;--line:#283631}}
+:root[data-theme="dark"]{--bg:#101614;--card:#18211e;--ink:#eaf0ed;--mute:#9bacA5;--brand:#3fbf94;--bt:#08201a;--ok:#4cd08a;--bad:#ff7b6b;--warn:#f0b93a;--line:#283631}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+.w{max-width:1080px;margin:0 auto;padding:0 16px 40px}
+header{background:var(--card);border-bottom:1px solid var(--line);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.top{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;padding:10px 0}
+.top b{font-size:18px;color:var(--brand)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{background:none;border:0;padding:10px 14px;border-radius:8px;color:var(--ink);font-size:16px;cursor:pointer}
+.tabs button.on{background:var(--brand);color:var(--bt)}
+h2{margin:22px 0 10px;font-size:20px}
+h3{margin:0 0 8px;font-size:16px}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:12px}
+.k .card{margin:0}
+.k small{color:var(--mute);display:block}
+.k strong{font-size:24px}
+.sc{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);white-space:nowrap}
+th{color:var(--mute);font-weight:600;font-size:12px;text-transform:uppercase}
+input,select{padding:11px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font-size:16px;max-width:100%}
+.f{display:flex;gap:8px;flex-wrap:wrap;align-items:end}
+.f label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+.b{background:var(--brand);color:var(--bt);border:0;padding:12px 18px;border-radius:8px;cursor:pointer;font-size:16px;font-weight:600;text-decoration:none;display:inline-block}
+.b.s{padding:9px 14px;font-size:14px}
+.b.g{background:none;color:var(--brand);border:1px solid var(--brand)}
+.b.r{background:none;color:var(--bad);border:1px solid var(--bad)}
+.tag{padding:2px 8px;border-radius:99px;font-size:12px;font-weight:600}
+.tag.ok{color:var(--ok);border:1px solid var(--ok)}
+.tag.bad{color:var(--bad);border:1px solid var(--bad)}
+.tag.w{color:var(--warn);border:1px solid var(--warn)}
+.mute{color:var(--mute)}
+.help{color:var(--mute);margin:-4px 0 14px}
+#snack{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--brand);color:var(--bt);padding:12px 20px;border-radius:99px;font-weight:600;z-index:30;opacity:0;transition:opacity .3s;pointer-events:none;text-align:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+#modal{position:fixed;inset:0;background:rgba(0,0,0,.5);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+#modal>div{background:var(--card);border-radius:12px;padding:20px;max-width:480px;width:100%;max-height:85vh;overflow:auto}
+pre{white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,monospace;background:var(--bg);padding:12px;border-radius:8px;margin:0 0 12px}
+html{-webkit-text-size-adjust:100%}
+@media (max-width:640px){
+body{font-size:16px;padding-bottom:84px}
+h2{font-size:19px}
+.top{padding:8px 0}
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);justify-content:space-around;gap:0;flex-wrap:nowrap;padding:4px 2px calc(4px + env(safe-area-inset-bottom,0px))}
+.tabs button{flex:1;padding:8px 2px;font-size:11px;line-height:1.25;border-radius:10px;min-width:0}
+.k{grid-template-columns:1fr 1fr;gap:10px}
+.k strong{font-size:19px}
+.f{flex-direction:column;align-items:stretch}
+.f label,.f input,.f select,.f .b{width:100%}
+.grid{grid-template-columns:1fr}
+.card{padding:14px}
+.sc{overflow-x:visible}
+table.rt,table.rt tbody,table.rt tr,table.rt td{display:block;width:100%}
+table.rt tr.hd{display:none}
+table.rt tr{border:1px solid var(--line);border-radius:10px;padding:6px 12px;margin-bottom:10px;background:var(--bg)}
+table.rt td{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;border:0;padding:6px 0;white-space:normal;text-align:right}
+table.rt td::before{content:attr(data-label);color:var(--mute);font-size:12px;text-transform:uppercase;text-align:left}
+table.rt td:last-child{justify-content:flex-end}
+#snack{bottom:calc(86px + env(safe-area-inset-bottom,0px));width:max-content;max-width:90vw}
+#modal{align-items:flex-end;padding:0}
+#modal>div{border-radius:16px 16px 0 0;max-width:none;max-height:90vh}
+}
+:root{--bg:#f3f5fb;--card:#fff;--ink:#1b2340;--mute:#6a7391;--brand:#4338ca;--bt:#fff;--ok:#15803d;--bad:#dc2626;--warn:#d97706;--line:#e3e7f3}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1226;--card:#181c36;--ink:#eef0ff;--mute:#9aa3c7;--brand:#8b93ff;--bt:#0f1226;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#2a2f55}}
+:root[data-theme="dark"]{--bg:#0f1226;--card:#181c36;--ink:#eef0ff;--mute:#9aa3c7;--brand:#8b93ff;--bt:#0f1226;--ok:#4ade80;--bad:#f87171;--warn:#fbbf24;--line:#2a2f55}
+header{background:linear-gradient(135deg,#4338ca,#7c3aed);border:0}
+.top b{color:#fff;font-size:19px}
+.tabs button{color:#fff}
+.tabs button.on{background:rgba(255,255,255,.25);color:#fff}
+.card{box-shadow:0 1px 4px rgba(30,40,90,.08)}
+.k .card{border-left:5px solid var(--brand)}
+.k .card:nth-child(1){border-left-color:#2563eb}
+.k .card:nth-child(2){border-left-color:#7c3aed}
+.k .card:nth-child(3){border-left-color:#16a34a}
+.k .card:nth-child(4){border-left-color:#d97706}
+.k .card:nth-child(5){border-left-color:#0891b2}
+.k .card:nth-child(6){border-left-color:#ca8a04}
+th{color:var(--brand)}
+.pw{position:relative;display:block}
+.pw input{width:100%;padding-right:46px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);background:none;border:0;font-size:20px;cursor:pointer;padding:6px;line-height:1}
+@media (max-width:640px){.tabs button{color:var(--ink)}.tabs button.on{background:var(--brand);color:var(--bt)}}
+:root{color-scheme:light;--bg:#f6f9ff;--card:#fff;--ink:#1e293b;--mute:#64748b;--brand:#2563eb;--bt:#fff;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--line:#e2e8f0}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:light;--bg:#f6f9ff;--card:#fff;--ink:#1e293b;--mute:#64748b;--brand:#2563eb;--bt:#fff;--ok:#16a34a;--bad:#dc2626;--warn:#d97706;--line:#e2e8f0}}
+header{background:linear-gradient(135deg,#2563eb,#06b6d4)}
+.k .card:nth-child(1){background:#eff6ff}
+.k .card:nth-child(2){background:#f5f3ff}
+.k .card:nth-child(3){background:#f0fdf4}
+.k .card:nth-child(4){background:#fff7ed}
+.k .card:nth-child(5){background:#ecfeff}
+.k .card:nth-child(6){background:#fefce8}
+.k .card strong{color:#1e293b}
+.k .card small{color:#64748b}
+.b.g{background:#fff}
+tr:hover td{background:#f8fafc}
+.stk{display:flex;flex-direction:column;gap:10px}
+.stk .b{width:100%;text-align:center;box-sizing:border-box}
+@media (max-width:640px){#mb p>.b,#mb p>button.b{display:block;width:100%;margin:8px 0;text-align:center;box-sizing:border-box}}
+</style>
+</head>
+<body>
+<header><div class="w"><div class="top"><b>🪙 Chit Manager</b>
+<div class="tabs" id="tabs"></div></div></div></header>
+<div class="w" id="app"></div>
+<div id="modal" onclick="if(event.target===this)closeM()"><div id="mb"></div></div>
+<script>
+const KEY='chitmgr1';
+let S,V='dash',SEL=null,PC=null,PM=null;
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const R=n=>'₹'+Math.round(n).toLocaleString('en-IN');
+const D=d=>d.toLocaleDateString('en-IN',{day:'2-digit',month:'short',year:'numeric'});
+const todayS=()=>{const d=new Date();return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')};
+function load(){try{const t=localStorage.getItem(KEY);return t?JSON.parse(t):null}catch(e){return null}}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+function seed(){
+ const names=['Murugan K','Lakshmi R','Senthil Kumar','Meena S','Ravi Chandran','Kavitha M'];
+ const cust=names.map((n,i)=>({id:i+1,name:n,phone:'98400'+String(10001+i*37),addr:'Arni, Tamil Nadu'}));
+ const y=new Date().getFullYear(),m=new Date().getMonth()+1;
+ const st=new Date(y,m-3,1),st2=new Date(y,m-1,1);
+ const ym=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+ const c1={id:1,name:'Gold Chit 1 Lakh',value:100000,months:10,start:ym(st),day:5,members:[1,2,3,4,5,6],auc:[{n:1,w:3,disc:12000},{n:2,w:5,disc:10000}]};
+ const c2={id:2,name:'Family Chit 2 Lakh',value:200000,months:20,start:ym(st2),day:10,members:[1,2,4,6],auc:[]};
+ const pay=[];let id=1;
+ [1,2].forEach(n=>c1.members.forEach(u=>pay.push({id:id++,c:1,u,n,amt:10000,date:ym(new Date(y,m-3+n-1,1))+'-05'})));
+ [1,2,4].forEach(u=>pay.push({id:id++,c:1,u,n:3,amt:10000,date:todayS()}));
+ return {cust,chits:[c1,c2],pay,nid:id,cid:3,uid:7,sample:true};
+}
+S=load()||seed();
+const cust=id=>S.cust.find(x=>x.id==id);
+const cn=id=>cust(id)?cust(id).name:'—';
+const chit=id=>S.chits.find(x=>x.id==id);
+const inst=c=>c.value/c.months;
+function cur(c){const[y,m]=c.start.split('-').map(Number),n=new Date();return (n.getFullYear()-y)*12+(n.getMonth()+1-m)+1}
+const curC=c=>Math.min(Math.max(cur(c),1),c.months);
+const active=c=>cur(c)>=1&&cur(c)<=c.months;
+function due(c,n){const[y,m]=c.start.split('-').map(Number);return new Date(y,m-1+n-1,c.day)}
+function pending(){const out=[];S.chits.filter(active).forEach(c=>{const n=curC(c);c.members.forEach(u=>{if(!paidRec(c,u,n))out.push({c,u,n,amt:balOf(c,u,n),d:due(c,n)})})});return out}
+function render(){rsArm=false;sfArm=false;dcArm=null;fgArm=false;
+ const T=[['dash','🏠 Home'],['cust','👥 Customers'],['chits','📋 Chit groups'],['pay','💰 Collect money']];
+ $('#tabs').innerHTML=T.map(t=>`<button class="${V==t[0]?'on':''}" onclick="go('${t[0]}')">${t[1]}</button>`).join('')+'<button onclick="logout()">🔒 Logout</button>';
+ $('#app').innerHTML=({dash:vDash,cust:vCust,chits:vChits,pay:vPay})[V]();trans($('#app'));trans($('#tabs'));addLabels($('#app'));
+}
+function go(v){V=v;SEL=null;render();window.scrollTo(0,0)}
+function vDash(){
+ const ym=todayS().slice(0,7),pd=pending(),total=S.pay.reduce((a,p)=>a+p.amt,0);
+ const mon=S.pay.filter(p=>p.date.startsWith(ym)).reduce((a,p)=>a+p.amt,0);
+ const pa=pd.reduce((a,p)=>a+p.amt,0),now=new Date();now.setHours(0,0,0,0);
+ const rows=pd.sort((a,b)=>a.d-b.d).map(p=>{const od=p.d<now,cu=cust(p.u);
+  const msg=encodeURIComponent(`Dear ${cu.name}, your chit instalment of ${R(p.amt)} for ${p.c.name} (month ${p.n}) is due on ${D(p.d)}. Please pay at the earliest.`);
+  return `<tr><td>${esc(cu.name)}</td><td>${esc(p.c.name)}</td><td>${p.n}</td><td>${R(p.amt)}</td><td>${D(p.d)} ${od?'<span class="tag bad">Overdue</span>':'<span class="tag w">Upcoming</span>'}</td><td><button class="b s g" onclick="callUI(${cu.id})">Call</button> <a class="b s" target="_blank" href="https://wa.me/91${esc(cu.phone)}?text=${msg}">WhatsApp</a></td></tr>`}).join('');
+ return `<h2>🏠 Home</h2><p class="help">A quick summary of your chit business.</p>${guide()}${bkBanner()}${chitDay()}${defaulters()}<div class="k">
+ <div class="card"><small>Total customers</small><strong>${S.cust.length}</strong></div>
+ <div class="card"><small>Running chit groups</small><strong>${S.chits.filter(active).length}</strong></div>
+ <div class="card"><small>Collected this month</small><strong>${R(mon)}</strong></div>
+ <div class="card"><small>Money still to collect</small><strong>${R(pa)}</strong><small>${pd.length} instalments</small></div>
+ <div class="card"><small>Total collected</small><strong>${R(total)}</strong></div><div class="card"><small>Your commission earned</small><strong>${R(S.chits.reduce((s,c)=>s+c.auc.reduce((x,a)=>x+commOf(c,a),0),0))}</strong><small>from all auctions</small></div></div>
+ <h2>Who needs to pay this month</h2><p class="help">Tap Call or WhatsApp to remind them.</p><div class="card sc">${rows?`<table><tr><th>Customer</th><th>Chit</th><th>Month</th><th>Amount</th><th>Due date</th><th>Remind</th></tr>${rows}</table>`:'<span class="mute">All instalments are paid. 🎉</span>'}</div>
+ <div class="card"><button class="b r s" id="rs" onclick="resetAll()">Load sample data again</button> <button class="b s g" onclick="chgPw()">Change password</button> <button class="b s g" onclick="backup()">Backup data</button> <button class="b s g" onclick="report()">📊 Reports</button> <button class="b s g" onclick="setLang()">🌐 தமிழ் / English</button> <button class="b s g" onclick="restoreUI()">Restore data</button> <span class="mute">Data is saved in this browser only.</span></div>`;
+}
+function guide(){
+ const sample=S.sample!==false,s1=S.cust.length>0,s2=S.chits.some(c=>c.members.length>0),s3=S.pay.length>0;
+ const st=(ok,n,t,dest)=>`<div style="display:flex;gap:10px;align-items:center;margin:10px 0"><span class="tag ${ok?'ok':'w'}">${ok?'✓':n}</span><span style="flex:1">${t}</span><button class="b s g" onclick="go('${dest}')">Open</button></div>`;
+ return (sample?`<div class="card" style="border-color:var(--warn)"><b>👋 This is sample data</b><p class="mute" style="margin:6px 0 10px">Try everything freely. When you are ready, start with your own empty records.</p><button class="b" id="sf" onclick="startFresh()">Start fresh with my own data</button></div>`:'')+(s1&&s2&&s3?'':`<div class="card"><h3>How to start (3 easy steps)</h3>${st(s1,1,'Add your customers','cust')}${st(s2,2,'Create a chit group and add members','chits')}${st(s3,3,'Every month, tap “Received” when someone pays','pay')}</div>`);
+}
+let sfArm=false;
+function startFresh(){if(!sfArm){sfArm=true;$('#sf').textContent='Tap again to clear the sample data';return}sfArm=false;S={cust:[],chits:[],pay:[],nid:1,cid:1,uid:1,sample:false,cfg:S.cfg,lb:S.lb,lang:S.lang};PC=null;save();render()}
+function flash(m){let e=$('#snack');if(!e){e=document.createElement('div');e.id='snack';document.body.appendChild(e)}e.textContent=m;e.style.opacity=1;clearTimeout(window._ft);window._ft=setTimeout(()=>{e.style.opacity=0},2500)}
+let rsArm=false;
+function resetAll(){if(!rsArm){rsArm=true;$('#rs').textContent='Tap again: this ERASES all your records';return}rsArm=false;S=Object.assign(seed(),{cfg:S.cfg,lb:S.lb,lang:S.lang});save();render()}
+function vCust(){
+ const rows=S.cust.map(u=>{const ms=S.chits.filter(c=>c.members.includes(u.id)).length,tp=S.pay.filter(p=>p.u==u.id).reduce((a,p)=>a+p.amt,0);
+  return `<tr><td>${esc(u.name)}</td><td>${esc(u.phone)}</td><td>${esc(u.addr)}</td><td>${ms}</td><td>${R(tp)}</td><td><button class="b s g" onclick="hist(${u.id})">History</button> ${ms?'':`<button class="b s r" onclick="delCust(${u.id})">Delete</button>`}</td></tr>`}).join('');
+ return `<h2>👥 Customers</h2><p class="help">The people who join your chit groups.</p><div class="card"><h3>Add a new customer</h3><div class="f">
+ <label>Name<input id="cn" placeholder="Full name"></label><label>Mobile number<input id="cp" inputmode="numeric" maxlength="10" placeholder="10 digits"></label><label>Address<input id="ca" placeholder="Town / village"></label><button class="b" onclick="addCust()">Add</button></div></div>
+ <div class="card sc"><table><tr><th>Name</th><th>Phone</th><th>Address</th><th>Chits</th><th>Paid</th><th></th></tr>${rows}</table></div>`;
+}
+function addCust(){const n=$('#cn').value.trim(),p=$('#cp').value.trim();if(!n||!/^\d{10}$/.test(p)){toast('Enter a name and a 10-digit phone number');return}
+ if(S.cust.some(c=>c.phone===p)){toast('This mobile number is already used by '+S.cust.find(c=>c.phone===p).name+'.');return}
+ S.cust.push({id:S.uid++,name:n,phone:p,addr:$('#ca').value.trim()});save();render();flash('Customer added ✓')}
+function delCust(id){S.cust=S.cust.filter(u=>u.id!=id);save();render()}
+function hist(id){const u=cust(id);
+ const ms=S.chits.filter(c=>c.members.includes(id)).map(c=>{const w=c.auc.find(a=>a.w==id);return `<li>${esc(c.name)} · ${R(inst(c))}/month${w?` · <b>won in month ${w.n}</b>`:''}</li>`}).join('')||'<li class="mute">No memberships</li>';
+ const ps=S.pay.filter(p=>p.u==id).sort((a,b)=>b.id-a.id).map(p=>`<tr><td>${D(new Date(p.date))}</td><td>${esc(chit(p.c).name)}</td><td>${p.n}</td><td>${R(p.amt)}</td></tr>`).join('');
+ M(`<h3>${esc(u.name)}</h3><p class="mute">${esc(u.phone)} · ${esc(u.addr)}</p><b>Chit memberships</b><ul>${ms}</ul><b>Payment history</b><div class="sc">${ps?`<table><tr><th>Date</th><th>Chit</th><th>Month</th><th>Amount</th></tr>${ps}</table>`:'<p class="mute">No payments yet.</p>'}</div><p><a class="b" target="_blank" rel="noopener" href="${esc(stmtLink(id))}">💬 Send statement on WhatsApp</a> <button class="b g" onclick="closeM()">Close</button></p>`)}
+function vChits(){
+ if(SEL)return vChit(chit(SEL));
+ const ym=todayS().slice(0,7);
+ const cards=S.chits.map(c=>`<div class="card"><h3>${esc(c.name)}</h3><div class="mute">Value ${R(c.value)} · ${c.months} months · ${R(inst(c))}/month</div><div>Members ${c.members.length}/${c.months} · Auctions done ${c.auc.length}</div><div>${cur(c)<1?'<span class="tag w">Not started: starts '+c.start+'</span>':active(c)?`Running month ${curC(c)} of ${c.months}`:'<span class="tag ok">Completed</span>'}</div><p><button class="b s" onclick="SEL=${c.id};render()">Open</button></p></div>`).join('');
+ return `<h2>📋 Chit groups</h2><p class="help">A chit group is a set of members who pay every month. Each month one member receives the money.</p><div class="card"><h3>Create a new chit group</h3><div class="f">
+ <label>Group name<input id="sn" placeholder="e.g. Gold 5 Lakh"></label><label>Total chit amount ₹<input id="sv" type="number" value="100000"></label><label>Number of months (same as members)<input id="sm" type="number" value="10"></label><label>Starting month<input id="ss" type="month" value="${ym}"></label><label>Pay by day of month<input id="sd" type="number" value="5" min="1" max="28"></label><button class="b" onclick="addChit()">Create</button></div></div><div class="grid">${cards}</div>`;
+}
+function addChit(){const n=$('#sn').value.trim(),v=+$('#sv').value,m=+$('#sm').value,s=$('#ss').value,d=+$('#sd').value;
+ if(!n||v<1||m<2||!s||d<1||d>28){toast('Please fill all scheme details correctly');return}
+ S.chits.push({id:S.cid++,name:n,value:v,months:m,start:s,day:d,members:[],auc:[]});save();render();flash('Chit group created ✓')}
+function vChit(c){
+ const won=c.auc.map(a=>a.w),avail=c.members.filter(u=>!won.includes(u)),notin=S.cust.filter(u=>!c.members.includes(u.id));
+ const nextN=c.auc.length+1,comm=c.value*0.05;
+ const mem=c.members.map(u=>`<tr><td>${esc(cn(u))}</td><td>${won.includes(u)?'<span class="tag ok">Won</span>':'<span class="mute">Not yet</span>'}</td></tr>`).join('');
+ const auc=c.auc.map(a=>`<tr><td>${a.n}</td><td>${esc(cn(a.w))}</td><td>${R(a.disc)}</td><td>${R(c.value-a.disc)}</td><td>${R(divOf(c,a))}</td><td>${R(inst(c)-divOf(c,a))}</td><td><b>${R(commOf(c,a))}</b></td><td>${a.paid?'✓ Paid '+D(new Date(a.paid)):`<button class="b s g" onclick="prizePaid(${c.id},${a.n})">Mark prize paid</button>`}${a.g?'<br><small>Guarantor: '+esc(a.g)+' '+esc(a.gp||'')+'</small>':''}</td></tr>`).join('');
+ return `<p><button class="b s g" onclick="SEL=null;render()">← Back to all groups</button> <button class="b s r" id="dc" onclick="delChit(${c.id})">Delete this group</button></p><h2>${esc(c.name)}</h2>
+ <div class="k"><div class="card"><small>Chit value</small><strong>${R(c.value)}</strong></div><div class="card"><small>Full instalment</small><strong>${R(inst(c))}</strong></div><div class="card"><small>Duration</small><strong>${c.months} mo</strong></div><div class="card"><small>Members</small><strong>${c.members.length}/${c.months}</strong></div><div class="card"><small>Your commission earned</small><strong>${R(c.auc.reduce((s,a)=>s+commOf(c,a),0))}</strong></div></div>
+ <div class="grid" style="margin-top:12px"><div class="card"><h3>Members</h3>${c.members.length?`<table>${mem}</table>`:'<p class="mute">No members yet.</p>'}
+ ${c.members.length<c.months&&notin.length?`<div class="f" style="margin-top:10px"><label>Add member<select id="am">${notin.map(u=>`<option value="${u.id}">${esc(u.name)}</option>`).join('')}</select></label><button class="b" onclick="addMem(${c.id})">Add</button></div>`:'<p class="mute">Add customers first, or the group is full.</p>'}</div>
+ <div class="card"><h3>This month’s auction (month ${nextN})</h3>${nextN<=c.months&&avail.length?`<div class="f"><label>Winner<select id="aw">${avail.map(u=>`<option value="${u}">${esc(cn(u))}</option>`).join('')}</select></label><label>Discount the winner gives up ₹<input id="ad" type="number" value="${Math.round(c.value*0.1)}"></label><label>Guarantor name<input id="ag"></label><label>Guarantor phone<input id="agp" inputmode="numeric" maxlength="10"></label><button class="b" onclick="addAuc(${c.id})">Save</button></div><p class="mute">Organiser commission is 5% (${R(comm)}). The rest of the discount is shared among members as profit.</p>`:'<p class="mute">No auction can be recorded now.</p>'}</div></div>
+ <h2>Auctions &amp; winners</h2><div class="card sc">${auc?`<table><tr><th>Month</th><th>Winner</th><th>Discount</th><th>Winner receives</th><th>Profit share per member</th><th>Members pay</th><th>Your commission</th><th>Prize / guarantor</th></tr>${auc}</table>`:'<span class="mute">No auctions recorded.</span>'}</div>`;
+}
+let dcArm=null;
+function delChit(id){if(dcArm!==id){dcArm=id;$('#dc').textContent='Tap again to confirm: deletes this group and its payments';return}
+ S.chits=S.chits.filter(c=>c.id!=id);S.pay=S.pay.filter(p=>p.c!=id);dcArm=null;SEL=null;PC=null;save();render()}
+function addMem(id){const c=chit(id);c.members.push(+$('#am').value);save();render();flash('Member added ✓')}
+function addAuc(id){const c=chit(id),d=+$('#ad').value;if(d<0||d>=c.value){toast('Enter a valid discount');return}
+ c.auc.push({n:c.auc.length+1,w:+$('#aw').value,disc:d,g:$('#ag').value.trim(),gp:$('#agp').value.trim(),div:Math.max(d-c.value*0.05,0)/Math.max(c.members.length,1)});save();render();flash('Auction saved ✓ Your commission: '+R(Math.min(d,c.value*0.05))+'. Members now pay less.')}
+function vPay(){
+ if(!PC||!chit(PC))PC=(S.chits[0]||{}).id;
+ const c=chit(PC);if(!c)return '<h2>💰 Collect money</h2><div class="card">Please create a chit group first (open “Chit groups”).</div>';
+ if(!PM||PM>c.months)PM=curC(c);
+ const opts=S.chits.map(x=>`<option value="${x.id}" ${x.id==PC?'selected':''}>${esc(x.name)}</option>`).join('');
+ let mo='';for(let i=1;i<=c.months;i++)mo+=`<option value="${i}" ${i==PM?'selected':''}>Month ${i} · ${D(due(c,i))}</option>`;
+ const now=new Date();now.setHours(0,0,0,0);
+ const rows=c.members.map(u=>{const p=paidRec(c,u,PM);
+  return `<tr><td>${esc(cn(u))}</td><td>${R(netAmt(c,PM))}</td><td>${p?'<span class="tag ok">Paid '+D(new Date(p.date))+'</span>':(due(c,PM)<now?'<span class="tag bad">Overdue</span>':'<span class="tag w">Pending</span>')}</td><td>${p?`<button class="b s g" onclick="receipt(${p.id})">Receipt</button> <button class="b s r" onclick="undo(${p.id})">Undo</button>`:`<button class="b s" onclick="recvUI(${c.id},${u},${PM})">✓ Received</button>`}</td><td>${sendBtns(c,u,PM,!!p)}</td></tr>`}).join('');
+ const paidN=c.members.filter(u=>paidRec(c,u,PM)).length;
+ return `<h2>💰 Collect money</h2><p class="help">Pick the group and month. Tap “Received” when a member pays. A receipt is made for you.</p><p><button class="b s g" onclick="showQR()">📱 My GPay QR</button> <button class="b s g" onclick="payCfg()">⚙️ UPI &amp; QR settings</button></p><div class="card"><div class="f"><label>Chit group<select onchange="PC=+this.value;PM=null;render()">${opts}</select></label><label>Month<select onchange="PM=+this.value;render()">${mo}</select></label></div>
+ <p class="mute">Paid ${paidN} of ${c.members.length} · Collected ${R(c.members.reduce((s,u)=>s+paidSum(c,u,PM),0))} · Pending ${R(c.members.reduce((s,u)=>s+balOf(c,u,PM),0))}${c.auc.find(a=>a.n==PM)?'':' · Auction not recorded yet, so the full amount is shown'}</p></div>
+ <div class="card sc">${rows?`<table><tr><th>Member</th><th>Instalment</th><th>Status</th><th></th><th>Send on WhatsApp</th></tr>${rows}</table>`:'<span class="mute">No members in this scheme.</span>'}</div>`;
+}
+function undo(id){S.pay=S.pay.filter(p=>p.id!=id);save();render()}
+function cp(){try{navigator.clipboard.writeText(window._rt).then(()=>$('#cm').textContent='Copied.',()=>$('#cm').textContent='Copy not available. Please select the text manually.')}catch(e){$('#cm').textContent='Copy not available. Please select the text manually.'}}
+function M(h){$('#mb').innerHTML=h;trans($('#mb'));addLabels($('#mb'));addEyes($('#mb'));$('#modal').style.display='flex'}
+function toast(m){M('<p>'+esc(m)+'</p><button class="b g" onclick="closeM()">OK</button>')}
+function closeM(){$('#modal').style.display='none'}
+let OK=false,FAIL=0,LOCK=0,fgArm=false;
+const AK='chitauth',enc=new TextEncoder();
+const b2h=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function hashPw(p,salt){const k=await crypto.subtle.importKey('raw',enc.encode(p),'PBKDF2',false,['deriveBits']);return b2h(await crypto.subtle.deriveBits({name:'PBKDF2',salt:enc.encode(salt),iterations:150000,hash:'SHA-256'},k,256))}
+function getAuth(){try{return JSON.parse(localStorage.getItem(AK))}catch(e){return null}}
+function setAuth(a){try{localStorage.setItem(AK,JSON.stringify(a))}catch(e){}}
+function isIn(){try{return sessionStorage.getItem('chitsess')==='1'}catch(e){return OK}}
+function setIn(v){OK=v;try{if(v)sessionStorage.setItem('chitsess','1');else sessionStorage.removeItem('chitsess')}catch(e){}}
+const rnd=()=>b2h(crypto.getRandomValues(new Uint8Array(16)));
+function lerr(m){const e=$('#le');if(e)e.textContent=m}
+function logout(){setIn(false);showLogin()}
+function forgot(){fgArm=false;M(`<h3>Forgot password?</h3><p>Your records are stored only inside this browser, so the password cannot be recovered by email or phone.</p><p>The only way is to <b>erase everything</b> (all customers, groups and payments) and create a new account.</p><button class='b r' id='fg' onclick='eraseAll()'>Erase everything and start over</button> <button class='b g' onclick='closeM()'>Cancel</button>`)}
+function eraseAll(){if(!fgArm){fgArm=true;$('#fg').textContent='Tap again to erase everything';return}
+ try{localStorage.removeItem(KEY);localStorage.removeItem(AK)}catch(e){}
+ S={cust:[],chits:[],pay:[],nid:1,cid:1,uid:1,sample:false};setIn(false);closeM();showLogin()}
+function chgPw(){M(`<h3>Change password</h3><div class='f' style='flex-direction:column;align-items:stretch'><label>Current password<input id='o1' type='password'></label><label>New password (8+ characters)<input id='o2' type='password'></label><label>New password again<input id='o3' type='password'></label></div><p id='le' style='color:var(--bad);min-height:1.4em'></p><button class='b' onclick='doChg()'>Save</button> <button class='b g' onclick='closeM()'>Cancel</button>`)}
+const TA="width:100%;height:140px;font:12px monospace;background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:8px";
+function backup(){const t=JSON.stringify(S);window._bk=t;window._isBk=true;M(`<h3>Backup your data</h3><p class='help'>Tap Copy, then paste it somewhere safe (WhatsApp to yourself, Notes, Google Keep or email). Do this every few days.</p><textarea id='bt' readonly style='${TA}'>${esc(t)}</textarea><p><button class='b' onclick='copyBk()'>Copy backup</button> <button class='b g' onclick='closeM()'>Close</button></p><p class='mute' id='cm'></p>`)}
+function copyBk(){const e=$('#bt');e.select();if(window._isBk){S.lb=Date.now();save()}const m='Text is selected. Press Copy on your keyboard.';try{navigator.clipboard.writeText(window._bk).then(()=>{$('#cm').textContent='Copied ✓ Now paste it somewhere safe.'},()=>{$('#cm').textContent=m})}catch(x){$('#cm').textContent=m}}
+function restoreUI(){M(`<h3>Restore data</h3><p class='help'>Paste your backup text here. This replaces all current data.</p><textarea id='rt' style='${TA}' placeholder='Paste backup here'></textarea><p id='le' style='color:var(--bad);min-height:1.4em'></p><button class='b' onclick='doRestore()'>Restore</button> <button class='b g' onclick='closeM()'>Cancel</button>`)}
+function doRestore(){let d;try{d=JSON.parse($('#rt').value.trim())}catch(e){return lerr('This is not a valid backup text.')}
+ if(!d||!Array.isArray(d.cust)||!Array.isArray(d.chits)||!Array.isArray(d.pay))return lerr('This is not a valid backup text.');
+ S=d;S.chits.forEach(c=>{c.members=c.members||[];c.auc=c.auc||[]});S.nid=Math.max(S.nid||1,Math.max(0,...S.pay.map(p=>p.id))+1);S.cid=Math.max(S.cid||1,Math.max(0,...S.chits.map(c=>c.id))+1);S.uid=Math.max(S.uid||1,Math.max(0,...S.cust.map(c=>c.id))+1);save();closeM();render();flash('Data restored ✓')}
+const cfg=()=>S.cfg||(S.cfg={upi:'',payee:'',qr:''});
+const sk=(c,u,n,t)=>c.id+'|'+u+'|'+n+'|'+t;
+function m1e(c,u,n){return `Hello ${cn(u)} 🙏
+Today (${D(new Date())}) is the chit day for *${c.name}* (month ${n} of ${c.months}).
+If you are interested in taking the chit amount this month, please reply to me today.`}
+function m2e(c,u,n){const f=cfg();return `Hello ${cn(u)} 🙏
+Your instalment for *${c.name}* (month ${n}) is *${R(netAmt(c,n))}*${dv(c,n)}, due ${D(due(c,n))}.
+Pay by GPay / UPI to: ${f.upi}${f.payee?' ('+f.payee+')':''}
+Please scan my GPay QR and pay ${R(netAmt(c,n))}, then send the screenshot here. Thank you!`}
+function wa(c,u,n,t){return 'https://wa.me/91'+cust(u).phone+'?text='+encodeURIComponent(t==1?m1(c,u,n):m2(c,u,n))}
+function markSent(el,k){S.sent=S.sent||{};S.sent[k]=1;save();if(!el.textContent.startsWith('✓'))el.textContent='✓ '+el.textContent}
+function sendBtns(c,u,n,paid){
+ const b=(t,l)=>`<a class="b s${t==2?'':' g'}" target="_blank" rel="noopener" href="${esc(wa(c,u,n,t))}" onclick="markSent(this,'${sk(c,u,n,t)}')">${S.sent&&S.sent[sk(c,u,n,t)]?'✓ ':''}${l}</a>`;
+ return b(1,'💬 Chit day')+(paid?'':' '+(cfg().upi?b(2,'💳 Payment'):`<button class="b s g" onclick="payCfg()">💳 Set up UPI</button>`));
+}
+function chitDay(){
+ const t=new Date().getDate(),list=S.chits.filter(c=>c.day===t&&cur(c)>=1&&cur(c)<=c.months&&c.members.length);
+ return list.map(c=>{const n=cur(c);return `<div class="card" style="border-color:var(--brand);border-width:2px"><h3>📅 Today is chit day · ${esc(c.name)} (month ${n})</h3><p class="help">Tap a button. WhatsApp opens with the message ready, then press Send. Amount to pay: ${R(netAmt(c,n))}.${c.auc.find(a=>a.n==n)?'':' Record today’s auction first so the amount is reduced by the profit share.'}</p><div class="sc"><table><tr><th>Member</th><th>Status</th><th>Send on WhatsApp</th></tr>${c.members.map(u=>{const p=paidRec(c,u,n);return `<tr><td>${esc(cn(u))}</td><td>${p?'<span class="tag ok">Paid</span>':'<span class="tag w">Pending</span>'}</td><td>${sendBtns(c,u,n,!!p)}</td></tr>`}).join('')}</table></div><p><button class="b s g" onclick="showQR()">📱 My GPay QR</button></p></div>`}).join('');
+}
+function d2f(d){const p=d.split(','),mime=p[0].match(/:(.*?);/)[1],bin=atob(p[1]),a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return new File([a],'gpay-qr.jpg',{type:mime})}
+async function shareQR(){try{const f=d2f(cfg().qr);if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'My GPay QR'})}catch(e){}}
+function showQR(){const f=cfg();if(!f.qr)return payCfg();
+ M(`<h3>My GPay QR</h3><img src='${f.qr}' alt='GPay QR' style='max-width:100%;border-radius:8px'><p class='help'>After the WhatsApp message, send this image to the member. Press and hold the image to save it, then attach it in WhatsApp.</p>${navigator.canShare?`<button class='b' onclick='shareQR()'>Share QR image</button> `:''}<button class='b g' onclick='closeM()'>Close</button>`)}
+let _q='';
+function payCfg(){const f=cfg();_q='';M(`<h3>UPI &amp; QR settings</h3><div class='f' style='flex-direction:column;align-items:stretch'><label>Your UPI ID (GPay)<input id='pu' value='${esc(f.upi)}' placeholder='name@okicici'></label><label>Name shown to members<input id='pn' value='${esc(f.payee)}' placeholder='Your name'></label><label>Late fee per day ₹ (optional)<input id='pl' type='number' value='${f.late||0}'></label><label>Your GPay QR image (screenshot)<input id='pq' type='file' accept='image/*' onchange='qrPick(this)'></label></div><p id='qp'>${f.qr?`<img src='${f.qr}' style='max-width:140px;border-radius:8px'>`:''}</p><p id='le' style='color:var(--bad);min-height:1.4em'></p><button class='b' onclick='saveCfg()'>Save</button> <button class='b g' onclick='closeM()'>Cancel</button>`)}
+function qrPick(el){const fl=el.files[0];if(!fl)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const s=Math.min(1,600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*s;c.height=im.height*s;c.getContext('2d').drawImage(im,0,0,c.width,c.height);_q=c.toDataURL('image/jpeg',0.85);$('#qp').innerHTML=`<img src='${_q}' style='max-width:140px;border-radius:8px'>`};im.src=r.result};r.readAsDataURL(fl)}
+function saveCfg(){const u=$('#pu').value.trim();if(!/^[a-zA-Z0-9._-]{2,}@[a-zA-Z]{2,}$/.test(u))return lerr('Enter a valid UPI ID like name@okicici');const f=cfg();f.upi=u;f.payee=$('#pn').value.trim();f.late=+$('#pl').value||0;if(_q)f.qr=_q;_q='';save();closeM();render();flash('UPI settings saved ✓')}
+function commOf(c,a){return Math.min(a.disc,c.value*0.05)}
+function divOf(c,a){return a.div!=null?a.div:Math.max(a.disc-c.value*0.05,0)/Math.max(c.members.length,1)}
+function netAmt(c,n){const a=c.auc.find(x=>x.n==n);return a?inst(c)-divOf(c,a):inst(c)}
+function dv(c,n){const a=c.auc.find(x=>x.n==n);return a?` (full ${R(inst(c))} minus profit share ${R(divOf(c,a))})`:''}
+function recTxt(p){const c=chit(p.c),full=p.full!=null?p.full:inst(c),prof=p.prof!=null?p.prof:Math.max(full-p.amt,0);
+ const L=(k,v)=>k.padEnd(16)+': '+v;
+ return ['PAYMENT RECEIPT',L('Receipt no','RC'+String(p.id).padStart(5,'0')),L('Date',D(new Date(p.date))),L('Customer',cn(p.u)),L('Chit',c.name),L('Month',p.n+' of '+c.months),L('Full instalment',R(full)),L('Profit share','- '+R(prof)),L('Amount paid',R(p.amt)),L('Paid by',(p.mode||'cash')+(p.ref?' / '+p.ref:'')),L('Balance',R(p.bal||0)),L('Status',p.bal>0?'PART PAYMENT':'PAID'),'','Thank you.'].join('\n')}
+function waRec(p){return 'https://wa.me/91'+cust(p.u).phone+'?text='+encodeURIComponent('```'+recTxt(p)+'```')}
+function receipt(id){const p=S.pay.find(x=>x.id==id);if(!p)return;window._rt=recTxt(p);window._rid=id;
+ M(`<h3>Receipt</h3><pre>${esc(window._rt)}</pre><p><a class='b' target='_blank' rel='noopener' href='${esc(waRec(p))}'>💬 Send on WhatsApp</a></p><p><button class='b g' onclick='dlRec()'>⬇️ Download</button> <button class='b g' onclick='shRec()'>📤 Share image</button> <button class='b g' onclick='cp()'>Copy text</button> <button class='b g' onclick='closeM()'>Close</button></p><p class='mute' id='cm'></p>`)}
+function recCanvas(p){const lines=recTxt(p).split('\n'),cv=document.createElement('canvas'),W=540,H=70+lines.length*30;cv.width=W;cv.height=H;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,W,H);x.fillStyle='#0f6b4f';x.fillRect(0,0,W,10);x.fillStyle='#111';lines.forEach((l,i)=>{x.font=(i==0?'bold ':'')+'18px monospace';x.fillText(l,24,52+i*30)});return cv}
+async function shRec(){const p=S.pay.find(x=>x.id==window._rid);try{const b=await new Promise(r=>recCanvas(p).toBlob(r,'image/png')),f=new File([b],'receipt.png',{type:'image/png'});if(navigator.canShare&&navigator.canShare({files:[f]}))await navigator.share({files:[f],text:'Payment receipt'});else $('#cm').textContent='Image sharing is not supported on this device. Use Send on WhatsApp.'}catch(e){}}
+function dlRec(){const p=S.pay.find(x=>x.id==window._rid);try{const u=recCanvas(p).toDataURL('image/png');M(`<h3>Receipt image</h3><img src='${u}' alt='Receipt' style='max-width:100%;border:1px solid var(--line);border-radius:8px'><p class='help'>On phone: press and hold the image, then choose Save image. On computer: right-click the image, then Save image as.</p><button class='b g' onclick='receipt(${p.id})'>← Back</button> <button class='b g' onclick='closeM()'>Close</button>`)}catch(e){$('#cm').textContent='Could not make the image. Use Copy text.'}}
+function addLabels(root){root.querySelectorAll('table').forEach(t=>{const rows=[...t.querySelectorAll('tr')],h=rows.find(r=>r.querySelector('th'));if(!h)return;t.classList.add('rt');h.classList.add('hd');const hs=[...h.children].map(x=>x.textContent.trim());rows.forEach(r=>{if(r!==h)[...r.children].forEach((c,i)=>c.setAttribute('data-label',hs[i]||''))})})}
+function paidSum(c,u,n){return S.pay.filter(p=>p.c==c.id&&p.u==u&&p.n==n).reduce((a,p)=>a+p.amt,0)}
+function balOf(c,u,n){return Math.max(Math.round(netAmt(c,n)-paidSum(c,u,n)),0)}
+function paidRec(c,u,n){const l=S.pay.filter(p=>p.c==c.id&&p.u==u&&p.n==n);return l.length&&balOf(c,u,n)===0?l[l.length-1]:null}
+function bkBanner(){const d=S.lb?Math.floor((Date.now()-S.lb)/864e5):null;if(d!==null&&d<7)return '';return `<div class="card" style="border-color:var(--warn)"><b>💾 ${d===null?'You have never taken a backup':'Last backup: '+d+' days ago'}</b><p class="mute" style="margin:6px 0 10px">Your data is stored only in this browser. Please back it up now.</p><button class="b" onclick="backup()">Backup now</button></div>`}
+function defaulters(){const out=[],now=new Date();now.setHours(0,0,0,0);
+ S.chits.forEach(c=>{const top=Math.min(cur(c),c.months);for(let n=1;n<=top;n++){const days=Math.floor((now-due(c,n))/864e5);if(days<=30)continue;c.members.forEach(u=>{const b=balOf(c,u,n);if(b>0)out.push({c,u,n,b,days,fee:days*(cfg().late||0)})})}});
+ if(!out.length)return '';
+ return `<div class="card" style="border-color:var(--bad)"><h3>⚠️ Defaulters (over 30 days late)</h3><div class="sc"><table><tr><th>Member</th><th>Chit</th><th>Month</th><th>Balance</th><th>Days late</th><th>Late fee</th></tr>${out.map(o=>`<tr><td>${esc(cn(o.u))}</td><td>${esc(o.c.name)}</td><td>${o.n}</td><td>${R(o.b)}</td><td>${o.days}</td><td>${R(o.fee)}</td></tr>`).join('')}</table></div></div>`}
+function recvUI(c,u,n){const ch=chit(c),b=balOf(ch,u,n);
+ M(`<h3>Receive payment</h3><p class='mute'>${esc(cn(u))} · ${esc(ch.name)} · month ${n}<br>Amount due: <b>${R(b)}</b></p><div class='f' style='flex-direction:column;align-items:stretch'><label>Amount received ₹ (part payment allowed)<input id='ra' type='number' value='${b}'></label><label>Paid by<select id='rm'><option value='cash'>Cash</option><option value='gpay'>GPay / UPI</option><option value='bank'>Bank</option></select></label><label>UPI / reference no. (optional)<input id='rr'></label></div><p id='le' style='color:var(--bad);min-height:1.4em'></p><button class='b' onclick='recvSave(${c},${u},${n})'>✓ Save &amp; send receipt</button> <button class='b g' onclick='closeM()'>Cancel</button>`)}
+function recvSave(c,u,n){const ch=chit(c),b=balOf(ch,u,n),a=Math.round(+$('#ra').value);if(!(a>0))return lerr('Enter the amount received.');if(a>b)return lerr('Amount is more than the balance '+R(b)+'.');
+ const full=inst(ch),id=S.nid++,p={id,c,u,n,amt:a,full,prof:Math.max(full-netAmt(ch,n),0),date:todayS(),mode:$('#rm').value,ref:$('#rr').value.trim(),bal:b-a};S.pay.push(p);save();closeM();render();
+ try{window.open(waRec(p),'_blank')}catch(e){}receipt(id);flash('Payment received ✓ Receipt is ready to send')}
+function prizePaid(c,n){const a=chit(c).auc.find(x=>x.n==n);a.paid=todayS();save();render()}
+function stmtLink(id){const u=cust(id);let t='*Statement - '+u.name+'*\n',tot=0;
+ S.chits.filter(c=>c.members.includes(id)).forEach(c=>{t+='\n'+c.name+':\n';S.pay.filter(p=>p.u==id&&p.c==c.id).forEach(p=>{tot+=p.amt;t+=D(new Date(p.date))+'  month '+p.n+'  '+R(p.amt)+'\n'});if(active(c)){const b=balOf(c,id,curC(c));if(b>0)t+='Balance this month: '+R(b)+'\n'}});
+ t+='\nTotal paid: '+R(tot)+'\nThank you.';return 'https://wa.me/91'+u.phone+'?text='+encodeURIComponent(t)}
+function report(ym){ym=ym||todayS().slice(0,7);let col=0,m={},g={},pr=0,cm=0;
+ S.pay.filter(p=>p.date.startsWith(ym)).forEach(p=>{col+=p.amt;const k=p.mode||'cash';m[k]=(m[k]||0)+p.amt;const nm=chit(p.c)?chit(p.c).name:'-';g[nm]=(g[nm]||0)+p.amt});
+ S.chits.forEach(c=>c.auc.forEach(a=>{const d=due(c,a.n);if(d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')==ym){pr+=c.value-a.disc;cm+=commOf(c,a)}}));
+ const row=(k,v)=>`<tr><td>${k}</td><td><b>${R(v)}</b></td></tr>`;
+ M(`<h3>📊 Monthly report</h3><label class='mute'>Month <input type='month' value='${ym}' onchange='report(this.value)'></label><h3 style='margin-top:14px'>Cash book</h3><table>${row('Collected from members',col)}${row('Prizes paid to winners',pr)}${row('Net (collected minus prizes)',col-pr)}${row('Your commission',cm)}</table><h3 style='margin-top:14px'>By payment mode</h3><table>${Object.keys(m).map(k=>row(k,m[k])).join('')||'<tr><td>No payments</td></tr>'}</table><h3 style='margin-top:14px'>By chit group</h3><table>${Object.keys(g).map(k=>row(esc(k),g[k])).join('')||'<tr><td>No payments</td></tr>'}</table><p><button class='b g' onclick='csvOut()'>Export payments (CSV)</button> <button class='b g' onclick='closeM()'>Close</button></p>`)}
+function csvOut(){const q=s=>'"'+String(s).replace(/"/g,'""')+'"';const rows=[['Receipt','Date','Customer','Chit','Month','Amount','Mode','Reference']].concat(S.pay.map(p=>['RC'+String(p.id).padStart(5,'0'),p.date,cn(p.u),chit(p.c)?chit(p.c).name:'',p.n,p.amt,p.mode||'cash',p.ref||'']));const t=rows.map(r=>r.map(q).join(',')).join('\n');
+ window._bk=t;window._isBk=false;M(`<h3>Payments CSV</h3><p class='help'>Tap Copy, then paste into Excel, Google Sheets or WhatsApp.</p><textarea id='bt' readonly style='${TA}'>${esc(t)}</textarea><p><button class='b' onclick='copyBk()'>Copy</button> <button class='b g' onclick='report()'>← Back</button></p><p class='mute' id='cm'></p>`)}
+const TA_={'Home':'முகப்பு','Customers':'வாடிக்கையாளர்கள்','Chit groups':'சீட்டு குழுக்கள்','Collect money':'பணம் வசூல்','Logout':'வெளியேறு','Total customers':'மொத்த வாடிக்கையாளர்கள்','Running chit groups':'நடப்பு சீட்டு குழுக்கள்','Collected this month':'இந்த மாத வசூல்','Money still to collect':'வசூலிக்க வேண்டியது','Total collected':'மொத்த வசூல்','Your commission earned':'உங்கள் கமிஷன்','Your commission':'உங்கள் கமிஷன்','Add a new customer':'புதிய வாடிக்கையாளர்','Name':'பெயர்','Mobile number':'மொபைல் எண்','Address':'முகவரி','Add':'சேர்','Delete':'நீக்கு','History':'வரலாறு','Paid':'செலுத்தியது','Pending':'நிலுவை','Overdue':'தாமதம்','Member':'உறுப்பினர்','Members':'உறுப்பினர்கள்','Status':'நிலை','Amount':'தொகை','Create':'உருவாக்கு','Open':'திற','Winner':'வெற்றியாளர்','Save':'சேமி','Close':'மூடு','Cancel':'ரத்து','Receipt':'ரசீது','Undo':'திரும்பப்பெறு','Month':'மாதம்','Call':'அழை','Login':'உள்நுழை','Username':'பயனர் பெயர்','Password':'கடவுச்சொல்','Change password':'கடவுச்சொல் மாற்று','Backup data':'தரவு காப்பு','Restore data':'தரவு மீட்பு','Members pay':'உறுப்பினர் செலுத்துவது','Winner receives':'வெற்றியாளர் பெறுவது','Profit share per member':'ஒருவருக்கான லாபப் பங்கு','Who needs to pay this month':'இந்த மாதம் யார் செலுத்த வேண்டும்','Receive payment':'பணம் பெறுதல்','Cash book':'ரொக்கப் புத்தகம்'};
+function trans(root){if(S.lang!=='ta')return;const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let nd;while(nd=w.nextNode()){const m=nd.nodeValue.match(/^([^A-Za-z]*)([A-Za-z][A-Za-z ]*?)([^A-Za-z]*)$/);if(m&&TA_[m[2]])nd.nodeValue=m[1]+TA_[m[2]]+m[3]}}
+function setLang(){S.lang=S.lang==='ta'?'en':'ta';save();render()}
+function m1(c,u,n){if(S.lang!=='ta')return m1e(c,u,n);return `வணக்கம் ${cn(u)} 🙏\nஇன்று (${D(new Date())}) *${c.name}* சீட்டு நாள் (மாதம் ${n}/${c.months}).\nஇந்த மாதம் சீட்டுத் தொகையை எடுக்க விருப்பம் இருந்தால் இன்றே எனக்குத் தெரிவிக்கவும்.`}
+function m2(c,u,n){if(S.lang!=='ta')return m2e(c,u,n);const f=cfg();return `வணக்கம் ${cn(u)} 🙏\nஉங்கள் *${c.name}* (மாதம் ${n}) தவணை *${R(netAmt(c,n))}*${dv(c,n)}, கடைசி நாள் ${D(due(c,n))}.\nGPay / UPI: ${f.upi}${f.payee?' ('+f.payee+')':''}\nஎன் GPay QR-ஐ ஸ்கேன் செய்து ${R(netAmt(c,n))} செலுத்தி, ஸ்கிரீன்ஷாட்டை இங்கே அனுப்பவும். நன்றி!`}
+function addEyes(root){root.querySelectorAll('input[type=password]').forEach(i=>{if(i.parentNode.className==='pw')return;const w=document.createElement('span');w.className='pw';i.parentNode.insertBefore(w,i);w.appendChild(i);const b=document.createElement('button');b.type='button';b.className='eye';b.textContent='👁';b.setAttribute('aria-label','Show or hide password');b.onclick=()=>{const s=i.type==='password';i.type=s?'text':'password';b.textContent=s?'🙈':'👁'};w.appendChild(b)})}
+let CU=null;
+function getUsers(){const a=getAuth();if(!a)return [];if(a.users)return a.users;return a.u?[{u:a.u,salt:a.salt,hash:a.hash}]:[]}
+function saveUsers(l){setAuth({users:l})}
+function setCU(u){CU=u;try{sessionStorage.setItem('chitusr',u)}catch(e){}}
+function getCU(){try{return sessionStorage.getItem('chitusr')||CU}catch(e){return CU}}
+function showLogin(mode){
+ $('#tabs').innerHTML='';const has=getUsers().length>0,su=!!mode;
+ $('#app').innerHTML=`<div class='card' style='max-width:420px;margin:40px auto'><h2 style='margin-top:0'>${su?'📝 Sign up':'🔒 Login'}</h2><p class='help'>${su?(has?'Create a new user. Enter the admin password to approve.':'First time here. Choose a username and a strong password.'):'Enter your username and password to open Chit Manager.'}</p><div class='f' style='flex-direction:column;align-items:stretch'><label>Username<input id='lu' autocomplete='username'></label><label>Password<input id='lp' type='password' autocomplete='${su?'new-password':'current-password'}'></label>${su?`<label>Confirm password<input id='lp2' type='password' autocomplete='new-password'></label>${has?`<label>Admin password (for approval)<input id='lad' type='password'></label>`:''}`:''}<button class='b' id='lb' onclick='${su?'doSignup()':'doLogin()'}'>${su?'Create account':'Login'}</button></div><p id='le' style='color:var(--bad);min-height:1.4em'></p><div style='border-top:1px solid var(--line);padding-top:14px;text-align:center'>${su?`<span class='mute'>Already have an account?</span> <button class='b s g' onclick='showLogin()'>Back to Login</button>`:`<span class='mute'>New here?</span> <button class='b s' onclick='showLogin(1)'>Sign up</button>`}${has&&!su?` <button class='b s g' onclick='forgot()'>Forgot password?</button>`:''}</div></div>`;
+ ['lu','lp','lp2','lad'].forEach(i=>{const e=$('#'+i);if(e)e.addEventListener('keydown',ev=>{if(ev.key==='Enter')$('#lb').click()})});
+ addEyes($('#app'));
+}
+async function doSignup(){
+ const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,p2=$('#lp2').value,us=getUsers();
+ if(u.length<3)return lerr('Username must have at least 3 letters.');
+ if(us.some(x=>x.u===u))return lerr('This username is already taken.');
+ if(p.length<8)return lerr('Password must have at least 8 characters.');
+ if(p!==p2)return lerr('The two passwords do not match.');
+ if(!window.crypto||!crypto.subtle)return lerr('This browser cannot secure passwords. Please use Chrome or Safari.');
+ if(us.length&&await hashPw($('#lad').value,us[0].salt)!==us[0].hash)return lerr('Admin password is wrong.');
+ const salt=rnd();us.push({u,salt,hash:await hashPw(p,salt)});saveUsers(us);setCU(u);setIn(true);render();flash('Account created ✓ Welcome!');
+}
+async function doLogin(){
+ const u=$('#lu').value.trim().toLowerCase(),p=$('#lp').value,us=getUsers();
+ if(Date.now()<LOCK)return lerr('Too many wrong tries. Please wait '+Math.ceil((LOCK-Date.now())/1000)+' seconds.');
+ if(!us.length)return lerr('No account yet. Please tap Sign up below.');
+ if(!window.crypto||!crypto.subtle)return lerr('Login is not available in this browser.');
+ const x=us.find(v=>v.u===u),h=x?await hashPw(p,x.salt):'';
+ if(x&&h===x.hash){FAIL=0;setCU(u);setIn(true);render();return}
+ FAIL++;if(FAIL>=5){LOCK=Date.now()+30000;FAIL=0}
+ lerr('Wrong username or password.');
+}
+async function doChg(){const us=getUsers(),cu=getCU(),x=us.find(v=>v.u===cu)||us[0],o=$('#o1').value,n=$('#o2').value;
+ if(await hashPw(o,x.salt)!==x.hash)return lerr('Current password is wrong.');
+ if(n.length<8)return lerr('New password must have at least 8 characters.');
+ if(n!==$('#o3').value)return lerr('The new passwords do not match.');
+ x.salt=rnd();x.hash=await hashPw(n,x.salt);saveUsers(us);closeM();flash('Password changed ✓')}
+function cpNum(id){const n=cust(id).phone,m='Please copy the number shown above.';try{navigator.clipboard.writeText(n).then(()=>{$('#cm').textContent='Number copied ✓'},()=>{$('#cm').textContent=m})}catch(e){$('#cm').textContent=m}}
+function callUI(id){const u=cust(id),emb=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+ M(`<h3>Call ${esc(u.name)}</h3><p style='font-size:30px;font-weight:700;margin:8px 0 12px;letter-spacing:1px'>${esc(u.phone)}</p><p class='help'>${emb?'Direct calling is blocked inside this app. Use WhatsApp chat and tap the call icon there, or copy the number and dial it.':'Tap Call now to open your phone dialler.'}</p><div class='stk'>${emb?'':`<a class='b' href='tel:+91${esc(u.phone)}'>📞 Call now</a>`}<a class='b' target='_blank' rel='noopener' href='https://wa.me/91${esc(u.phone)}'>💬 WhatsApp chat</a><button class='b g' onclick='cpNum(${u.id})'>📋 Copy number</button><button class='b g' onclick='closeM()'>Close</button></div><p class='mute' id='cm' style='text-align:center'></p>`)}
+function boot(){if(isIn())render();else showLogin()}
+boot();
+if("serviceWorker" in navigator&&location.protocol.startsWith("http"))navigator.serviceWorker.register("sw.js").catch(()=>{});
+</script>
+</body>
+</html>
